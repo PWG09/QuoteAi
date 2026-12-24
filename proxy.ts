@@ -1,4 +1,39 @@
-import {createServerClient} from "@supabase/ssr";
-import {NextResponse,type NextRequest} from "next/server";
-export async function proxy(request:NextRequest){let response=NextResponse.next({request});const supabase=createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,{cookies:{getAll:()=>request.cookies.getAll(),setAll(values){values.forEach(({name,value,options})=>{request.cookies.set(name,value);response.cookies.set(name,value,options)})}}});const {data:{user}}=await supabase.auth.getUser();const protectedRoute=/^\/(dashboard|customers|services|quotes|settings)(\/|$)/.test(request.nextUrl.pathname);const protectedApi=request.nextUrl.pathname.startsWith("/api/")&&!request.nextUrl.pathname.startsWith("/api/public/");if((protectedRoute||protectedApi)&&!user)return protectedApi?NextResponse.json({error:"Unauthorized"},{status:401}):NextResponse.redirect(new URL("/login",request.url));return response}
-export const config={matcher:["/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)"]};
+import { createServerClient } from "@supabase/ssr";
+import { NextResponse, type NextRequest } from "next/server";
+
+export async function proxy(request: NextRequest) {
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
+    {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(values) {
+          values.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          values.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    },
+  );
+
+  const { data: { user } } = await supabase.auth.getUser();
+  if (user) return response;
+  if (request.nextUrl.pathname.startsWith("/api/")) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  return NextResponse.redirect(new URL("/login", request.url));
+}
+
+// Only private areas need a session check, so public pages stay static and fast.
+export const config = {
+  matcher: [
+    "/dashboard/:path*",
+    "/customers/:path*",
+    "/services/:path*",
+    "/quotes/:path*",
+    "/settings/:path*",
+    "/api/:path*",
+  ],
+};

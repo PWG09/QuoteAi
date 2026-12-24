@@ -6,7 +6,7 @@ QuoteAI is the professional quoting SaaS foundation for CBDEVS.
 - Next.js 16 + TypeScript + App Router
 - Supabase Auth + PostgreSQL + RLS
 - Vercel
-- Tailwind CSS
+- Plain CSS (`app/globals.css`)
 - Zod validation
 - Provider-agnostic AI integration for OpenAI/NVIDIA
 
@@ -39,7 +39,7 @@ UUIDs are identifiers, not authorization boundaries.
 
 1. Create a Supabase project.
 2. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-3. Run `supabase/migrations/0001_quoteai.sql`.
+3. Run every file in `supabase/migrations/` in order.
 4. Copy `.env.example` to `.env.local`.
 5. Configure an AI provider if AI drafting is needed.
 6. Run `npm install`.

@@ -20,7 +20,7 @@ language sql stable security definer set search_path=public as $$
  from public.public_quote_tokens t
  join public.quotes q on q.id=t.quote_id and q.organization_id=t.organization_id
  join public.customers c on c.id=q.customer_id and c.organization_id=q.organization_id
- where t.token_hash=digest(p_token,'sha256') and t.revoked_at is null and t.expires_at>now();
+ where t.token_hash=sha256(convert_to(p_token,'UTF8')) and t.revoked_at is null and t.expires_at>now();
 $$;
 
 revoke all on function public.get_public_quote(text) from public;
