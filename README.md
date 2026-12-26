@@ -38,7 +38,7 @@ UUIDs are identifiers, not authorization boundaries.
 ## Setup
 
 1. Create a Supabase project.
-2. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+2. Configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (or connect the Supabase integration in Vercel).
 3. Run every file in `supabase/migrations/` in order.
 4. Copy `.env.example` to `.env.local`.
 5. Configure an AI provider if AI drafting is needed.
