@@ -1,4 +1,50 @@
-import {z} from "zod";
-export const customerSchema=z.object({name:z.string().trim().min(2).max(120),email:z.string().trim().email().max(254).optional().or(z.literal("")),phone:z.string().trim().max(40).optional().or(z.literal(""))});
-export const serviceSchema=z.object({name:z.string().trim().min(2).max(160),description:z.string().trim().max(1000).optional().or(z.literal("")),priceCents:z.number().int().nonnegative().max(100000000)});
-export const quoteSchema=z.object({customerId:z.string().uuid(),title:z.string().trim().min(2).max(180),notes:z.string().trim().max(5000).optional().or(z.literal("")),items:z.array(z.object({serviceId:z.string().uuid().nullable(),description:z.string().trim().min(1).max(500),quantity:z.number().int().positive().max(10000),unitPriceCents:z.number().int().nonnegative().max(100000000)})).min(1).max(100)});
+import { z } from "zod";
+
+const MAX_CENTS = 100_000_000;
+const cents = z.number().int().nonnegative().max(MAX_CENTS);
+const optionalText = (max: number) => z.string().trim().max(max).optional();
+
+export const customerSchema = z.object({
+  name: z.string().trim().min(2).max(120),
+  email: z.union([z.literal(""), z.email().max(254)]).optional(),
+  phone: optionalText(40),
+});
+
+export const serviceSchema = z.object({
+  name: z.string().trim().min(2).max(160),
+  description: optionalText(1000),
+  priceCents: cents,
+});
+
+export const quoteSchema = z.object({
+  customerId: z.uuid(),
+  title: z.string().trim().min(2).max(180),
+  notes: optionalText(5000),
+  items: z
+    .array(
+      z.object({
+        serviceId: z.uuid().nullish(),
+        description: z.string().trim().min(1).max(500),
+        quantity: z.number().int().positive().max(10_000),
+        unitPriceCents: cents,
+      }),
+    )
+    .min(1)
+    .max(100),
+});
+
+export const aiInputSchema = z.object({ input: z.string().trim().min(3).max(6000) });
+
+export const aiDraftSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        description: z.string().min(1).max(500),
+        quantity: z.number().int().positive().max(100),
+        unitPriceCents: cents,
+      }),
+    )
+    .min(1)
+    .max(30),
+  notes: z.string().max(3000).nullish(),
+});
